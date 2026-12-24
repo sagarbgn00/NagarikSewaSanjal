@@ -14,6 +14,8 @@ class SignupScreen extends StatefulWidget {
   State<SignupScreen> createState() => _SignupScreenState();
 }
 
+enum SignupRole { citizen, professional }
+
 class _SignupScreenState extends State<SignupScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
@@ -21,6 +23,7 @@ class _SignupScreenState extends State<SignupScreen> {
   final _passwordController = TextEditingController();
 
   bool _obscurePassword = true;
+  SignupRole _selectedRole = SignupRole.citizen;
 
   late final TapGestureRecognizer _termsTap = TapGestureRecognizer()
     ..onTap = () => _showPlaceholderDialog('Terms of Service');
@@ -101,6 +104,31 @@ class _SignupScreenState extends State<SignupScreen> {
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 32),
+                Text(
+                  'Create account as',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _roleOption(
+                        role: SignupRole.citizen,
+                        icon: Icons.person_outline,
+                        label: 'Citizen',
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _roleOption(
+                        role: SignupRole.professional,
+                        icon: Icons.badge_outlined,
+                        label: 'Professional',
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
                 CustomTextField(
                   label: 'Full name',
                   hintText: 'Enter your full name',
@@ -184,6 +212,36 @@ class _SignupScreenState extends State<SignupScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _roleOption({
+    required SignupRole role,
+    required IconData icon,
+    required String label,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+    final isSelected = _selectedRole == role;
+
+    return OutlinedButton(
+      onPressed: () => setState(() => _selectedRole = role),
+      style: OutlinedButton.styleFrom(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        foregroundColor: isSelected ? colors.onPrimaryContainer : colors.onSurface,
+        backgroundColor: isSelected ? colors.primaryContainer : colors.surface,
+        side: BorderSide(
+          color: isSelected ? colors.primary : colors.outlineVariant,
+          width: isSelected ? 2 : 1,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+      child: Column(
+        children: [
+          Icon(icon),
+          const SizedBox(height: 6),
+          Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+        ],
       ),
     );
   }
