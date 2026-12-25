@@ -43,9 +43,9 @@ class _SignupScreenState extends State<SignupScreen> {
   void _onCreateAccountPressed() {
     if (_formKey.currentState!.validate()) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Registration functionality will be available in a future sprint.',
+            '${_selectedRole == SignupRole.citizen ? 'Citizen' : 'Professional'} account setup will be available in a future sprint.',
           ),
         ),
       );
@@ -100,7 +100,9 @@ class _SignupScreenState extends State<SignupScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Trusted professionals. Closer to home.',
+                  _selectedRole == SignupRole.citizen
+                      ? 'Find trusted professionals closer to home.'
+                      : 'Offer your professional services to citizens.',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 32),
