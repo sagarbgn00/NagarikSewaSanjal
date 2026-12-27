@@ -108,7 +108,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildCitizenPage(ColorScheme colors) => switch (_selectedIndex) {
-        0 => _scrollPage([_heading(_labels[_selectedIndex], _roleName)]),
+        0 => _citizenHome(colors),
         1 => _scrollPage([_heading(_labels[_selectedIndex], _roleName)]),
         2 => _scrollPage([_heading(_labels[_selectedIndex], _roleName)]),
         _ => _profilePage(colors, 'Citizen profile', 'Manage your account and requests.'),
@@ -127,6 +127,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
         2 => _scrollPage([_heading(_labels[_selectedIndex], _roleName)]),
         _ => _profilePage(colors, 'Admin profile', 'Manage the NagarikSewa Sanjal workspace.'),
       };
+
+  Widget _citizenHome(ColorScheme colors) => _scrollPage([
+        _heading('Good morning, Sagar', 'Find the right professional for your needs.'),
+        const SizedBox(height: 20),
+        _searchBox(colors, 'Search doctors, lawyers, and services'),
+        const SizedBox(height: 20),
+        _sectionTitle('Quick actions', 'See all'),
+        const SizedBox(height: 12),
+        Row(children: [
+          Expanded(child: _actionCard(colors, Icons.video_call_outlined, 'Online consultation')),
+          const SizedBox(width: 12),
+          Expanded(child: _actionCard(colors, Icons.calendar_month_outlined, 'Book appointment')),
+        ]),
+        const SizedBox(height: 24),
+        _sectionTitle('Recommended professionals', 'View all'),
+        const SizedBox(height: 12),
+        _professionalCard(colors, 'Dr. Aastha Sharma', 'General Physician', 'Rs. 800 / visit', Icons.medical_services_outlined),
+        _professionalCard(colors, 'Adv. Rohan Adhikari', 'Property Lawyer', 'Rs. 1,500 / consultation', Icons.gavel_outlined),
+        const SizedBox(height: 12),
+        _sectionTitle('Upcoming appointment', 'Details'),
+        const SizedBox(height: 12),
+        _appointmentCard(colors, 'Dr. Aastha Sharma', 'Tomorrow, 10:30 AM', 'Online consultation'),
+      ]);
 
   Widget _profilePage(ColorScheme colors, String title, String subtitle) => _scrollPage([
         _heading(title, subtitle),
@@ -148,6 +171,66 @@ class _DashboardScreenState extends State<DashboardScreen> {
           const SizedBox(height: 6),
           Text(subtitle, style: Theme.of(context).textTheme.bodyMedium),
         ],
+      );
+
+  Widget _searchBox(ColorScheme colors, String hint) => TextField(
+        decoration: InputDecoration(
+          hintText: hint,
+          prefixIcon: Icon(Icons.search, color: colors.primary),
+          filled: true,
+          fillColor: colors.surface,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide(color: colors.outlineVariant),
+          ),
+        ),
+      );
+
+  Widget _sectionTitle(String title, String action) => Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(title, style: Theme.of(context).textTheme.titleMedium),
+          Text(action, style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w600)),
+        ],
+      );
+
+  Widget _actionCard(ColorScheme colors, IconData icon, String label) => Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(color: colors.primaryContainer, borderRadius: BorderRadius.circular(16)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(icon, color: colors.primary, size: 28),
+          const SizedBox(height: 16),
+          Text(label, style: TextStyle(color: colors.onPrimaryContainer, fontWeight: FontWeight.w600)),
+        ]),
+      );
+
+  Widget _professionalCard(ColorScheme colors, String name, String service, String charge, IconData icon) => Card(
+        margin: const EdgeInsets.only(bottom: 12),
+        elevation: 0,
+        color: colors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: colors.outlineVariant)),
+        child: ListTile(
+          contentPadding: const EdgeInsets.all(12),
+          leading: CircleAvatar(backgroundColor: colors.primaryContainer, child: Icon(icon, color: colors.primary)),
+          title: Text(name, style: Theme.of(context).textTheme.titleMedium),
+          subtitle: Text('$service\n$charge'),
+          isThreeLine: true,
+          trailing: Icon(Icons.chevron_right, color: colors.outline),
+        ),
+      );
+
+  Widget _appointmentCard(ColorScheme colors, String name, String time, String type) => Card(
+        margin: const EdgeInsets.only(bottom: 12),
+        elevation: 0,
+        color: colors.secondaryContainer,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: ListTile(
+          leading: Icon(Icons.event_available_outlined, color: colors.secondary),
+          title: Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
+          subtitle: Text('$time\n$type'),
+          isThreeLine: true,
+          trailing: Icon(Icons.chevron_right, color: colors.onSecondaryContainer),
+        ),
       );
 
   Widget _setupCard(ColorScheme colors, IconData icon, String title, String subtitle) => Card(
