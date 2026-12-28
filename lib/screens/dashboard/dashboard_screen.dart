@@ -109,8 +109,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _buildCitizenPage(ColorScheme colors) => switch (_selectedIndex) {
         0 => _citizenHome(colors),
-        1 => _scrollPage([_heading(_labels[_selectedIndex], _roleName)]),
-        2 => _scrollPage([_heading(_labels[_selectedIndex], _roleName)]),
+        1 => _citizenProfessionals(colors),
+        2 => _citizenBookings(colors),
         _ => _profilePage(colors, 'Citizen profile', 'Manage your account and requests.'),
       };
 
@@ -149,6 +149,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _sectionTitle('Upcoming appointment', 'Details'),
         const SizedBox(height: 12),
         _appointmentCard(colors, 'Dr. Aastha Sharma', 'Tomorrow, 10:30 AM', 'Online consultation'),
+      ]);
+
+  Widget _citizenProfessionals(ColorScheme colors) => _scrollPage([
+        _heading('Find a professional', 'Connect with verified doctors and lawyers.'),
+        const SizedBox(height: 16),
+        _searchBox(colors, 'Search by name or service'),
+        const SizedBox(height: 16),
+        Wrap(spacing: 8, children: [
+          _filterChip(colors, 'All', true),
+          _filterChip(colors, 'Doctors', false),
+          _filterChip(colors, 'Lawyers', false),
+        ]),
+        const SizedBox(height: 20),
+        _professionalCard(colors, 'Dr. Aastha Sharma', 'General Physician', 'Rs. 800 / visit', Icons.medical_services_outlined),
+        _professionalCard(colors, 'Adv. Rohan Adhikari', 'Property Lawyer', 'Rs. 1,500 / consultation', Icons.gavel_outlined),
+        _professionalCard(colors, 'Dr. Nisha Karki', 'Dermatologist', 'Rs. 1,200 / visit', Icons.health_and_safety_outlined),
+      ]);
+
+  Widget _citizenBookings(ColorScheme colors) => _scrollPage([
+        _heading('My bookings', 'Keep track of appointments and consultations.'),
+        const SizedBox(height: 20),
+        _appointmentCard(colors, 'Dr. Aastha Sharma', 'Tomorrow, 10:30 AM', 'Online consultation'),
+        _appointmentCard(colors, 'Adv. Rohan Adhikari', 'Friday, 2:00 PM', 'Office appointment'),
+        _emptyState(colors, Icons.history, 'Past appointments will appear here.'),
       ]);
 
   Widget _profilePage(ColorScheme colors, String title, String subtitle) => _scrollPage([
@@ -246,4 +270,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
       );
 
+  Widget _filterChip(ColorScheme colors, String label, bool selected) => FilterChip(
+        label: Text(label),
+        selected: selected,
+        onSelected: (_) {},
+        selectedColor: colors.primaryContainer,
+        checkmarkColor: colors.primary,
+      );
+
+  Widget _emptyState(ColorScheme colors, IconData icon, String message) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(children: [
+            Icon(icon, size: 48, color: colors.outline),
+            const SizedBox(height: 12),
+            Text(message, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium),
+          ]),
+        ),
+      );
 }
