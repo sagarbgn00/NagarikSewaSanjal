@@ -115,9 +115,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       };
 
   Widget _buildProfessionalPage(ColorScheme colors) => switch (_selectedIndex) {
-        0 => _scrollPage([_heading(_labels[_selectedIndex], _roleName)]),
-        1 => _scrollPage([_heading(_labels[_selectedIndex], _roleName)]),
-        2 => _scrollPage([_heading(_labels[_selectedIndex], _roleName)]),
+        0 => _professionalHome(colors),
+        1 => _professionalBookings(colors),
+        2 => _professionalAvailability(colors),
         _ => _profilePage(colors, 'Professional profile', 'Manage your public service profile.'),
       };
 
@@ -173,6 +173,47 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _appointmentCard(colors, 'Dr. Aastha Sharma', 'Tomorrow, 10:30 AM', 'Online consultation'),
         _appointmentCard(colors, 'Adv. Rohan Adhikari', 'Friday, 2:00 PM', 'Office appointment'),
         _emptyState(colors, Icons.history, 'Past appointments will appear here.'),
+      ]);
+
+  Widget _professionalHome(ColorScheme colors) => _scrollPage([
+        _heading('Welcome, Dr. Aastha', 'Here is what is happening with your practice.'),
+        const SizedBox(height: 20),
+        Row(children: [
+          Expanded(child: _metricCard(colors, 'Today', '4', Icons.event_available_outlined)),
+          const SizedBox(width: 12),
+          Expanded(child: _metricCard(colors, 'Pending', '2', Icons.pending_actions_outlined)),
+        ]),
+        const SizedBox(height: 20),
+        _sectionTitle('Professional setup', 'Manage'),
+        const SizedBox(height: 12),
+        _setupCard(colors, Icons.badge_outlined, 'Legal license documents', 'Verified • Updated 12 Jun 2025'),
+        _setupCard(colors, Icons.calendar_month_outlined, 'Schedule calendar', 'Available today from 10:00 AM'),
+        const SizedBox(height: 12),
+        _sectionTitle('Next booking', 'View bookings'),
+        const SizedBox(height: 12),
+        _appointmentCard(colors, 'Sagar Thapa', 'Today, 11:30 AM', 'Online consultation'),
+      ]);
+
+  Widget _professionalBookings(ColorScheme colors) => _scrollPage([
+        _heading('Citizen bookings', 'Review requests and prepare for your appointments.'),
+        const SizedBox(height: 20),
+        _bookingRequest(colors, 'Sagar Thapa', 'Online consultation', 'Today, 11:30 AM', true),
+        _bookingRequest(colors, 'Anita Gurung', 'In-person appointment', 'Tomorrow, 3:00 PM', false),
+        _bookingRequest(colors, 'Bikash Rai', 'Online consultation', 'Friday, 9:30 AM', false),
+      ]);
+
+  Widget _professionalAvailability(ColorScheme colors) => _scrollPage([
+        _heading('Availability', 'Set your schedule so citizens can book you.'),
+        const SizedBox(height: 16),
+        _setupCard(colors, Icons.badge_outlined, 'Legal license documents', '1 document verified'),
+        _setupCard(colors, Icons.add_circle_outline, 'Add a license document', 'Upload your latest professional license'),
+        const SizedBox(height: 16),
+        _sectionTitle('This week', 'Edit schedule'),
+        const SizedBox(height: 12),
+        _scheduleRow(colors, 'Monday', '10:00 AM – 4:00 PM', true),
+        _scheduleRow(colors, 'Tuesday', '10:00 AM – 4:00 PM', true),
+        _scheduleRow(colors, 'Wednesday', 'Unavailable', false),
+        _scheduleRow(colors, 'Thursday', '10:00 AM – 1:00 PM', true),
       ]);
 
   Widget _profilePage(ColorScheme colors, String title, String subtitle) => _scrollPage([
@@ -257,6 +298,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
       );
 
+  Widget _metricCard(ColorScheme colors, String label, String value, IconData icon) => Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: colors.primaryContainer, borderRadius: BorderRadius.circular(16)),
+        child: Row(children: [
+          Icon(icon, color: colors.primary, size: 28),
+          const SizedBox(width: 12),
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(value, style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: colors.onPrimaryContainer)),
+            Text(label, style: TextStyle(color: colors.onPrimaryContainer)),
+          ]),
+        ]),
+      );
+
   Widget _setupCard(ColorScheme colors, IconData icon, String title, String subtitle) => Card(
         margin: const EdgeInsets.only(bottom: 12),
         elevation: 0,
@@ -268,6 +322,44 @@ class _DashboardScreenState extends State<DashboardScreen> {
           subtitle: Text(subtitle),
           trailing: Icon(Icons.chevron_right, color: colors.outline),
         ),
+      );
+
+  Widget _bookingRequest(ColorScheme colors, String name, String type, String time, bool isNew) => Card(
+        margin: const EdgeInsets.only(bottom: 12),
+        elevation: 0,
+        color: colors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: colors.outlineVariant)),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Expanded(child: Text(name, style: Theme.of(context).textTheme.titleMedium)),
+              if (isNew) _statusLabel(colors, 'New', colors.primaryContainer, colors.onPrimaryContainer),
+            ]),
+            const SizedBox(height: 8),
+            Text('$type • $time', style: Theme.of(context).textTheme.bodyMedium),
+            const SizedBox(height: 12),
+            Row(children: [
+              Expanded(child: OutlinedButton(onPressed: () {}, child: const Text('Decline'))),
+              const SizedBox(width: 10),
+              Expanded(child: ElevatedButton(onPressed: () {}, child: const Text('Accept'))),
+            ]),
+          ]),
+        ),
+      );
+
+  Widget _scheduleRow(ColorScheme colors, String day, String time, bool available) => ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: Icon(available ? Icons.check_circle_outline : Icons.remove_circle_outline, color: available ? colors.primary : colors.outline),
+        title: Text(day, style: const TextStyle(fontWeight: FontWeight.w600)),
+        subtitle: Text(time),
+        trailing: Switch(value: available, onChanged: (_) {}),
+      );
+
+  Widget _statusLabel(ColorScheme colors, String text, Color background, Color foreground) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(20)),
+        child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: foreground)),
       );
 
   Widget _filterChip(ColorScheme colors, String label, bool selected) => FilterChip(
