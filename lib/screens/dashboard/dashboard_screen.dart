@@ -122,9 +122,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       };
 
   Widget _buildAdminPage(ColorScheme colors) => switch (_selectedIndex) {
-        0 => _scrollPage([_heading(_labels[_selectedIndex], _roleName)]),
-        1 => _scrollPage([_heading(_labels[_selectedIndex], _roleName)]),
-        2 => _scrollPage([_heading(_labels[_selectedIndex], _roleName)]),
+        0 => _adminOverview(colors),
+        1 => _adminVerification(colors),
+        2 => _adminComplaints(colors),
         _ => _profilePage(colors, 'Admin profile', 'Manage the NagarikSewa Sanjal workspace.'),
       };
 
@@ -214,6 +214,39 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _scheduleRow(colors, 'Tuesday', '10:00 AM – 4:00 PM', true),
         _scheduleRow(colors, 'Wednesday', 'Unavailable', false),
         _scheduleRow(colors, 'Thursday', '10:00 AM – 1:00 PM', true),
+      ]);
+
+  Widget _adminOverview(ColorScheme colors) => _scrollPage([
+        _heading('Admin overview', 'Monitor trust, safety, and service quality.'),
+        const SizedBox(height: 20),
+        Row(children: [
+          Expanded(child: _metricCard(colors, 'To verify', '08', Icons.verified_user_outlined)),
+          const SizedBox(width: 12),
+          Expanded(child: _metricCard(colors, 'Complaints', '03', Icons.report_problem_outlined)),
+        ]),
+        const SizedBox(height: 12),
+        _metricCard(colors, 'Active professionals', '124', Icons.people_outline),
+        const SizedBox(height: 20),
+        _sectionTitle('Needs your attention', 'View all'),
+        const SizedBox(height: 12),
+        _setupCard(colors, Icons.verified_outlined, '8 professional profiles need verification', 'Review license documents'),
+        _setupCard(colors, Icons.feedback_outlined, '3 citizen complaints are open', 'Respond to complaints'),
+      ]);
+
+  Widget _adminVerification(ColorScheme colors) => _scrollPage([
+        _heading('Professional verification', 'Check submitted licenses before approval.'),
+        const SizedBox(height: 20),
+        _verificationCard(colors, 'Dr. Manish Koirala', 'General Physician', 'Medical Council license'),
+        _verificationCard(colors, 'Adv. Priya Shrestha', 'Family Lawyer', 'Nepal Bar Association license'),
+        _verificationCard(colors, 'Dr. Nisha Karki', 'Dermatologist', 'Medical Council license'),
+      ]);
+
+  Widget _adminComplaints(ColorScheme colors) => _scrollPage([
+        _heading('Citizen complaints', 'Follow up on feedback and safety reports.'),
+        const SizedBox(height: 20),
+        _complaintCard(colors, 'Missed consultation', 'Sagar Thapa • 2 hours ago', 'High priority'),
+        _complaintCard(colors, 'Incorrect service charge', 'Anita Gurung • Yesterday', 'Open'),
+        _complaintCard(colors, 'Profile information update', 'Bikash Rai • 2 days ago', 'In review'),
       ]);
 
   Widget _profilePage(ColorScheme colors, String title, String subtitle) => _scrollPage([
@@ -354,6 +387,40 @@ class _DashboardScreenState extends State<DashboardScreen> {
         title: Text(day, style: const TextStyle(fontWeight: FontWeight.w600)),
         subtitle: Text(time),
         trailing: Switch(value: available, onChanged: (_) {}),
+      );
+
+  Widget _verificationCard(ColorScheme colors, String name, String service, String document) => Card(
+        margin: const EdgeInsets.only(bottom: 12),
+        elevation: 0,
+        color: colors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: colors.outlineVariant)),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(name, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text('$service\n$document', style: Theme.of(context).textTheme.bodyMedium),
+            const SizedBox(height: 12),
+            Row(children: [
+              Expanded(child: OutlinedButton(onPressed: () {}, child: const Text('View document'))),
+              const SizedBox(width: 10),
+              Expanded(child: ElevatedButton(onPressed: () {}, child: const Text('Verify'))),
+            ]),
+          ]),
+        ),
+      );
+
+  Widget _complaintCard(ColorScheme colors, String title, String subtitle, String status) => Card(
+        margin: const EdgeInsets.only(bottom: 12),
+        elevation: 0,
+        color: colors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: colors.outlineVariant)),
+        child: ListTile(
+          leading: Icon(Icons.report_problem_outlined, color: colors.error),
+          title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+          subtitle: Text(subtitle),
+          trailing: _statusLabel(colors, status, colors.errorContainer, colors.onErrorContainer),
+        ),
       );
 
   Widget _statusLabel(ColorScheme colors, String text, Color background, Color foreground) => Container(
